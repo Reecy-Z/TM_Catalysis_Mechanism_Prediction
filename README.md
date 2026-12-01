@@ -114,6 +114,8 @@ python -m EditTMC.scripts.infer --input examples/pair.json \
 
 ## Data and splits
 
+Hydrogen atom coordinates for AlphaTMC training come from the [BOS-TMC dataset](https://zenodo.org/records/21383037).
+
 The reaction-pair data are distributed separately through [Reecy/Mechanism](https://huggingface.co/datasets/Reecy/Mechanism). Access to that dataset currently requires authorization. Repository examples use derived numerical structures. The [pretrained checkpoints](#pretrained-checkpoints) and the included example are sufficient to run the prediction workflow.
 
 | Manifest | Train | Validation | Test | Use |
