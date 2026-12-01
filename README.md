@@ -122,10 +122,11 @@ The reaction-pair data are distributed separately through [Reecy/Mechanism](http
 | --- | ---: | ---: | ---: | --- |
 | [Geometry split](splits/geometry.csv) | 96,873 | 12,106 | 12,126 | AlphaTMC, GeoDiff and ConfGF |
 | [Final literature split](splits/literature.csv) | 17,942 | 1,064 | 2,120 | Final literature dataset in `merge_final.lmdb` |
-| [Literature comparison snapshot](splits/literature_baselines.csv) | 17,941 | 1,064 | 2,120 | Published literature-only EditTMC, G2S and WLDN runs |
 | [Substrate-augmented training IDs](splits/augmented_train.csv) | 57,398 | — | — | 17,942 literature pairs plus 39,456 substrate-derived pairs |
 
-The final literature split adds one training pair to the comparison snapshot. The validation and test IDs coincide. Substrate augmentation is restricted to training. The augmentation manifest gives the parent of each derived pair. Reproducing the augmented run requires the final training records with **qualified reactant coordinates and corrected endpoint matrices**. The larger `merge_substrate.lmdb` is the substrate-scope collection and by itself does not reproduce these inputs. The [training witnesses](splits/train_witnesses.jsonl.gz) give one verified edit sequence per pair. Enumerating their legal orders yielded 951,169 trajectories in the augmented training run.
+To reproduce the published literature-only EditTMC, G2S and WLDN runs, use the [archived split](splits/literature_baselines.csv). It has one fewer training pair and the same validation and test IDs as the final literature split.
+
+Substrate augmentation is restricted to training. The augmentation manifest gives the parent of each derived pair. Reproducing the augmented run requires the final training records with **qualified reactant coordinates and corrected endpoint matrices**. The larger `merge_substrate.lmdb` is the substrate-scope collection and by itself does not reproduce these inputs. The [training witnesses](splits/train_witnesses.jsonl.gz) give one verified edit sequence per pair. Enumerating their legal orders yielded 951,169 trajectories in the augmented training run.
 
 The mechanism LMDB uses a named database `pairs`, UTF-8 pair IDs as keys, and zlib-compressed JSON as values. Each record contains `pair_id`, `reactant` and `product`. Both endpoints share atom order and provide `symbols`, `total_charge`, and `tmc_be` with integer matrix `B` and `electron_count_mask`. The geometry-conditioned model additionally requires reactant `coordinates_angstrom`. These are distinct data formats from the single-complex geometry database described below.
 
