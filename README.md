@@ -1,6 +1,10 @@
-# Transition-metal catalysis mechanism prediction
+# Asymmetric Bond–Electron Matrices for Generative 3D Modeling of Elementary Steps in Transition-Metal Catalysis
 
-**AlphaTMC** generates an explicit-hydrogen 3D structure from the asymmetric TMC-BE matrix of a transition-metal complex. **EditTMC** uses the reactant TMC-BE and geometry to predict the product connectivity of one elementary step. Its eight-layer causal decoder conditions each edit on the current connectivity graph and the preceding edits. The repository includes the data splits, trajectory generator, training and inference programs, and four comparison models.
+This repository contains the companion code for the paper, including the trajectory generator, model implementations, training and inference scripts, fixed data splits, and four baselines.
+
+**AlphaTMC** generates an explicit-hydrogen 3D structure from the asymmetric TMC-BE matrix of a transition-metal complex. **EditTMC** uses the reactant TMC-BE and geometry to predict the product connectivity of one elementary step. Its eight-layer causal decoder conditions each edit on the current connectivity graph and the preceding edits.
+
+![AlphaTMC generates the 3D geometry of a rhenium complex from its asymmetric bond–electron matrix, and EditTMC edits its connectivity to predict and rank candidate products.](docs/figures/TOC.png)
 
 ## Installation
 
