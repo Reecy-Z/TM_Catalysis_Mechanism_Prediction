@@ -16,10 +16,10 @@ import torch
 import torch.distributed as dist
 from torch.nn.parallel import DistributedDataParallel
 
-from BC.model import EditSequenceFlow
-from BC.model.causal_graph_edit_sequence import CausalGraphEditSequence
-from BC.model.runtime.connectivity_velocity_batches import epoch_batches, rank_groups
-from BC.model.runtime.edit_sequence_batches import load_edit_training_cache, pack_cached_batch
+from EditTMC.model import EditSequenceFlow
+from EditTMC.model.causal_graph_edit_sequence import CausalGraphEditSequence
+from EditTMC.model.runtime.connectivity_velocity_batches import epoch_batches, rank_groups
+from EditTMC.model.runtime.edit_sequence_batches import load_edit_training_cache, pack_cached_batch
 
 
 class TrainingObjective(torch.nn.Module):
@@ -179,7 +179,18 @@ def main():
         config["decoder"]["reactant_geometry"] = True
     if args.resume:
         saved = torch.load(args.resume, map_location="cpu", weights_only=False)
-        if saved["config"] != config:
+        saved_config = saved["config"].copy()
+        encoder = saved_config["encoder"].copy()
+        # Earlier checkpoints stored the six EditTMC encoder options with a shorter prefix.
+        for name in config["encoder"]:
+            if name.startswith("edittmc_"):
+                legacy_name = "bc_" + name.removeprefix("edittmc_")
+                if legacy_name in encoder:
+                    if name in encoder:
+                        raise ValueError(f"Duplicate encoder option in checkpoint: {name}")
+                    encoder[name] = encoder.pop(legacy_name)
+        saved_config["encoder"] = encoder
+        if saved_config != config:
             raise ValueError("Checkpoint training configuration differs")
         module.network.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])

@@ -1,11 +1,11 @@
-"""Metrics shared with BC where possible. Targets used ONLY for scoring."""
+"""Metrics shared with EditTMC where possible. Targets used ONLY for scoring."""
 
 from collections import Counter
 import numpy as np
 import networkx as nx
 from .g2s_tmc_data import TOKENS, EOS, deserialize
-from BC.model.connectivity_rl_state import ConnectionDraft
-from BC.model.runtime.connectivity_endpoint_equivalence import endpoint_graph, equivalent_graphs
+from EditTMC.model.connectivity_rl_state import ConnectionDraft
+from EditTMC.model.runtime.connectivity_endpoint_equivalence import endpoint_graph, equivalent_graphs
 
 
 def binary_graph(s):
@@ -15,7 +15,7 @@ def binary_graph(s):
     adj = (s.covalent + s.directional + s.directional.T) > 0
     for i, j in np.argwhere(np.triu(adj, 1)):
         g.add_edge(int(i), int(j), role="connection")
-    # Same exact H quotient as the BC endpoint metric.
+    # Same exact H quotient as the EditTMC endpoint metric.
     leaves = {}
     for i in list(g):
         if g.nodes[i]["label"] == "atom:H" and g.degree(i) == 1:

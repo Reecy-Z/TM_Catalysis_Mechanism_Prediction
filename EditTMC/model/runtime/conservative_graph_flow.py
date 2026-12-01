@@ -31,12 +31,12 @@ class ConservativeGraphConfig:
     max_covalent: int = 3
     max_directional: int = 8
     task_count: int = 2
-    bc_stage_a: str = "alphatmc"
-    bc_stage_c_film: bool = False
-    bc_edit_difference: bool = True
-    bc_carry_gate: bool = True
-    bc_compact_edit_kinds: bool = True
-    bc_ring_context: bool = True
+    edittmc_stage_a: str = "alphatmc"
+    edittmc_stage_c_film: bool = False
+    edittmc_edit_difference: bool = True
+    edittmc_carry_gate: bool = True
+    edittmc_compact_edit_kinds: bool = True
+    edittmc_ring_context: bool = True
 
 
 class GraphDynamicStack(AtomStack):

@@ -20,7 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 from baseline.G2S.model.g2s_author_data import SPECIAL, serialize, deserialize, graph_features
-from BC.model.runtime.conservative_graph_data import endpoint_state
+from EditTMC.model.runtime.conservative_graph_data import endpoint_state
 
 
 def digest(path):

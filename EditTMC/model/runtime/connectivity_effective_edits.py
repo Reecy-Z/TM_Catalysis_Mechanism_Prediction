@@ -21,7 +21,7 @@ def terminal_signature(draft):
 
 
 def effective_edit_report(draft):
-    from BC.model.connectivity_rl_state import ConnectionAction
+    from EditTMC.model.connectivity_rl_state import ConnectionAction
 
     actions = [
         ConnectionAction(a["verb"], a["kind"], tuple(a["atoms"]))

@@ -14,7 +14,7 @@ import numpy as np
 import torch
 from rdkit import Chem
 from scipy.sparse.csgraph import shortest_path
-from BC.model.runtime.conservative_edits import ElectronicState
+from EditTMC.model.runtime.conservative_edits import ElectronicState
 from .g2s_tmc_data import walk
 from .g2s_author_runtime import initialize
 
@@ -24,7 +24,7 @@ BT = {1: Chem.BondType.SINGLE, 2: Chem.BondType.DOUBLE, 3: Chem.BondType.TRIPLE}
 
 @lru_cache(None)
 def valences():
-    from BC.model.runtime.ring_rules import VALENCE
+    from EditTMC.model.runtime.ring_rules import VALENCE
 
     return VALENCE
 

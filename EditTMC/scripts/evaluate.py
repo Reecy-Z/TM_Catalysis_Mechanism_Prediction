@@ -8,9 +8,9 @@ import zlib
 import lmdb
 import numpy as np
 import torch
-from BC.scripts.infer import load_model, predict
-from BC.model.runtime.conservative_graph_data import endpoint_state
-from BC.model.runtime.connectivity_exact_graph import binary_connectivity_equivalent
+from EditTMC.scripts.infer import load_model, predict
+from EditTMC.model.runtime.conservative_graph_data import endpoint_state
+from EditTMC.model.runtime.connectivity_exact_graph import binary_connectivity_equivalent
 
 
 def main():

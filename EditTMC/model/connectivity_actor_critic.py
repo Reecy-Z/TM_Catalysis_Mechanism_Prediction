@@ -9,10 +9,10 @@ import torch
 from torch import nn
 from torch.utils.checkpoint import checkpoint
 
-from BC.model.runtime.current_graph_jump_flow import CurrentGraphUnitJumpFlow
-from BC.model.runtime.tmc_be_hierarchical_flow import _pair_mask
+from EditTMC.model.runtime.current_graph_jump_flow import CurrentGraphUnitJumpFlow
+from EditTMC.model.runtime.tmc_be_hierarchical_flow import _pair_mask
 from .connectivity_rl_state import STOP, KINDS
-from BC.model.runtime.connectivity_feature_cache import cached_graph_inputs
+from EditTMC.model.runtime.connectivity_feature_cache import cached_graph_inputs
 from AlphaTMC.model.runtime.constants import TM_SET
 from .connectivity_policy_distribution import HierarchicalActionDistribution, metal_action_mask
 

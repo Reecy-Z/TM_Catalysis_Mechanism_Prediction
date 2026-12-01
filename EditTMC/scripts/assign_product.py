@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 import numpy as np
 from AlphaTMC.model.runtime.constants import TM_SET
-from BC.model.runtime.conservative_graph_data import endpoint_state
-from BC.model.runtime.conservative_edits import ElectronicState
-from BC.model.runtime.causal_edit_graph import initial_draft
-from BC.model.connectivity_rl_state import ConnectionAction
-from BC.model.runtime.connectivity_graph_ilp import (
+from EditTMC.model.runtime.conservative_graph_data import endpoint_state
+from EditTMC.model.runtime.conservative_edits import ElectronicState
+from EditTMC.model.runtime.causal_edit_graph import initial_draft
+from EditTMC.model.connectivity_rl_state import ConnectionAction
+from EditTMC.model.runtime.connectivity_graph_ilp import (
     solve_binary_graph,
     terminal_pi_constraints,
     terminal_coordination_constraints,

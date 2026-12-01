@@ -1,4 +1,4 @@
-"""Pack the current reactant graph for the BC actor."""
+"""Pack the current reactant graph for the EditTMC actor."""
 
 import numpy as np
 import torch

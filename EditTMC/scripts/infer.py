@@ -8,12 +8,12 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from BC.model.causal_graph_edit_sequence import CausalGraphEditSequence
-from BC.model.connectivity_rl_state import STOP as STOP_ACTION
-from BC.model.reactant_geometry import endpoint_geometry_inputs
-from BC.model.runtime.causal_edit_graph import initial_draft, contacts, snapshot, pack_snapshots, token_action
-from BC.model.runtime.conservative_graph_data import endpoint_state
-from BC.model.runtime.edit_sequence_tokens import (
+from EditTMC.model.causal_graph_edit_sequence import CausalGraphEditSequence
+from EditTMC.model.connectivity_rl_state import STOP as STOP_ACTION
+from EditTMC.model.reactant_geometry import endpoint_geometry_inputs
+from EditTMC.model.runtime.causal_edit_graph import initial_draft, contacts, snapshot, pack_snapshots, token_action
+from EditTMC.model.runtime.conservative_graph_data import endpoint_state
+from EditTMC.model.runtime.edit_sequence_tokens import (
     MASK,
     SLOTS,
     STOP,
@@ -22,7 +22,7 @@ from BC.model.runtime.edit_sequence_tokens import (
     replay_actions,
 )
 
-from BC.model.runtime.connectivity_exact_graph import binary_connectivity_equivalent
+from EditTMC.model.runtime.connectivity_exact_graph import binary_connectivity_equivalent
 
 WIDTH = 30
 

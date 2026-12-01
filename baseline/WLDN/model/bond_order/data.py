@@ -7,7 +7,7 @@ import numpy as np
 from scipy.sparse.csgraph import connected_components
 from rdkit import Chem
 from baseline.G2S.model.g2s_author_data import mol_from_state, valences
-from BC.model.runtime.conservative_graph_data import endpoint_state
+from EditTMC.model.runtime.conservative_graph_data import endpoint_state
 from AlphaTMC.model.runtime.constants import TM_SET
 import os
 

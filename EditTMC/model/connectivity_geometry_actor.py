@@ -1,12 +1,12 @@
-"""Geometry-conditioned BC; current draft owns connectivity, R owns geometry."""
+"""Geometry-conditioned EditTMC; current draft owns connectivity, R owns geometry."""
 
 from dataclasses import asdict, replace
 import torch
 from torch import nn
 
 from .connectivity_unit_actor_critic import EffectiveDepthConnectivityActorCritic
-from BC.model.runtime.static_chemical_endpoint import PairBlock
-from BC.model.runtime.tmc_be_hierarchical_flow import _pair_mask, _rbf
+from EditTMC.model.runtime.static_chemical_endpoint import PairBlock
+from EditTMC.model.runtime.tmc_be_hierarchical_flow import _pair_mask, _rbf
 from .reactant_geometry import pack_reactant_geometry
 
 
@@ -53,7 +53,7 @@ class GeometryMemoryRead(nn.Module):
 
 
 class GeometryConnectivityActorCritic(EffectiveDepthConnectivityActorCritic):
-    architecture_version = "connection_bc_R_geometry_masked_triangle3_current_graph_v1"
+    architecture_version = "connection_edittmc_R_geometry_masked_triangle3_current_graph_v1"
 
     def __init__(self, config=None):
         super().__init__(config)
@@ -80,7 +80,7 @@ class GeometryConnectivityActorCritic(EffectiveDepthConnectivityActorCritic):
 
     def draft_features(self, cache, draft):
         if "r_geometry" not in cache.inputs or "r_geometry_known" not in cache.inputs:
-            raise ValueError("Geometry BC cache lost R geometry; rebuild source_cache")
+            raise ValueError("Geometry EditTMC cache lost R geometry; rebuild source_cache")
         return super().draft_features(cache, draft)
 
 
@@ -93,7 +93,7 @@ class GeometryActionConnectivityActorCritic(GeometryConnectivityActorCritic):
     summaries, including every optimized/batched readout implementation.
     """
 
-    architecture_version = "connection_bc_R_geometry_action_read_current_graph_v2"
+    architecture_version = "connection_edittmc_R_geometry_action_read_current_graph_v2"
 
     def __init__(self, config=None):
         super().__init__(config)

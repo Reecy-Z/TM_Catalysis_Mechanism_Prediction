@@ -14,11 +14,11 @@ from pathlib import Path
 
 import lmdb
 import torch
-from BC.trajectory import generate
-from BC.model.reactant_geometry import endpoint_geometry_inputs
-from BC.model.runtime.causal_edit_graph import cache_prefixes
-from BC.model.runtime.conservative_graph_data import endpoint_state
-from BC.model.runtime.edit_sequence_batches import prepare_edit_record
+from EditTMC.trajectory import generate
+from EditTMC.model.reactant_geometry import endpoint_geometry_inputs
+from EditTMC.model.runtime.causal_edit_graph import cache_prefixes
+from EditTMC.model.runtime.conservative_graph_data import endpoint_state
+from EditTMC.model.runtime.edit_sequence_batches import prepare_edit_record
 
 
 def prepare(record):

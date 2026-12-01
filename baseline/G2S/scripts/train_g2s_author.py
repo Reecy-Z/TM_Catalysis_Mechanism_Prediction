@@ -17,8 +17,8 @@ import numpy as np
 from baseline.G2S.model.g2s_author_runtime import make_model
 from baseline.G2S.model.g2s_author_data import collate, deserialize
 from baseline.G2S.model.g2s_tmc_metrics import binary_graph, electronic_graph, summarize
-from BC.model.connectivity_rl_state import ConnectionDraft
-from BC.model.runtime.connectivity_endpoint_equivalence import endpoint_graph, equivalent_graphs
+from EditTMC.model.connectivity_rl_state import ConnectionDraft
+from EditTMC.model.runtime.connectivity_endpoint_equivalence import endpoint_graph, equivalent_graphs
 
 
 def write_json(path, value):
@@ -205,7 +205,7 @@ def main():
     vocab = json.loads((data / "vocab.json").read_text())
     if manifest.get("source_format") == "real_split_lmdb":
         import csv, lmdb, zlib
-        from BC.model.runtime.conservative_graph_data import endpoint_state
+        from EditTMC.model.runtime.conservative_graph_data import endpoint_state
         from baseline.G2S.scripts.prepare_edittmc import digest
 
         db = Path(manifest["source"]) / "pairs.lmdb"

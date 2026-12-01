@@ -203,7 +203,7 @@ class UnitAwareConnectivityActorCritic(ConnectivityActorCritic):
         for name in ("unit_head", "site_head", "ordinary_head", "operation_type_head", "action_kind"):
             delattr(self, name)
         num_operations = 2 * len(self.edit_kinds)
-        self.ring_context = self.config.bc_ring_context and "ring_pi" not in self.edit_kinds
+        self.ring_context = self.config.edittmc_ring_context and "ring_pi" not in self.edit_kinds
         num_site_kinds = len(self.edit_kinds) + int(self.ring_context)
         self.stage_c.unit_blocks = nn.ModuleList(
             [UnitInteraction(d, p, num_site_kinds) for _ in self.stage_c.blocks]
@@ -371,7 +371,7 @@ class ExactDepthConnectivityActorCritic(EffectiveDepthConnectivityActorCritic):
 
     A/B remains depth-independent. Conditions enter dynamic node/pair features,
     hence both unit interactions and type/location heads. Zero residual outputs
-    preserve BC initialization; the new projections learn before embeddings do.
+    preserve EditTMC initialization; the new projections learn before embeddings do.
     """
 
     architecture_version = "connection_draft_grpo_exact_effective_depth_v15"
@@ -391,8 +391,8 @@ class ExactDepthConnectivityActorCritic(EffectiveDepthConnectivityActorCritic):
         self.metal_sampling_fraction = None
 
     def budget_features(self, drafts, device):
-        # Keep the pretrained min=1 BC branch unchanged. The target condition
-        # is learned by the dedicated embedding residual, not an unseen BC input.
+        # Keep the pretrained min=1 EditTMC branch unchanged. The target condition
+        # is learned by the dedicated embedding residual, not an unseen EditTMC input.
         if any(not d.use_effective_edits for d in drafts):
             raise ValueError("Exact-depth actor requires effective-edit states")
         counts = [d.effective_edit_count() for d in drafts]

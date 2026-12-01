@@ -9,10 +9,10 @@ import time
 from pathlib import Path
 import numpy as np
 from AlphaTMC.model.runtime.constants import TM_SET
-from BC.model.connectivity_rl_state import ConnectionAction, ConnectionDraft, STOP
-from BC.model.reactant_geometry import ReactantEditScope
-from BC.model.runtime.conservative_graph_data import endpoint_state
-from BC.model.runtime.pi_constraints import _check_pi_export, terminal_pi_constraints
+from EditTMC.model.connectivity_rl_state import ConnectionAction, ConnectionDraft, STOP
+from EditTMC.model.reactant_geometry import ReactantEditScope
+from EditTMC.model.runtime.conservative_graph_data import endpoint_state
+from EditTMC.model.runtime.pi_constraints import _check_pi_export, terminal_pi_constraints
 
 
 def bound(draft):

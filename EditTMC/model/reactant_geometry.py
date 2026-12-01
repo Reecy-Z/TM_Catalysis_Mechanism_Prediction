@@ -109,7 +109,7 @@ def pack_reactant_geometry(sources, padded_n, device):
     for row, source in enumerate(sources):
         geometry = getattr(source, "r_geometry", None)
         if geometry is None:
-            raise ValueError("Geometry BC requires explicit R geometry for every source")
+            raise ValueError("Geometry EditTMC requires explicit R geometry for every source")
         n = source.n_atoms
         if geometry.coordinates.shape != (n, 3) or geometry.known.shape != (n, n):
             raise ValueError("R geometry and source atom count disagree")

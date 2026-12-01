@@ -20,7 +20,7 @@ python -m pip install -r requirements.txt
 The example is a 19-atom Pd literature training pair involving two boryl groups. The reference step removes both metal–B connections and forms a B–B bond. Atoms 0 and 5 are B, and atom 14 is Pd. All indices in the edit representation are zero-based. [Source article](https://doi.org/10.1021/acs.organomet.3c00367) · [Input pair](examples/pair.json) · [Expected trajectory](examples/expected_trajectory.json)
 
 ```bash
-python -m BC.trajectory examples/pair.json
+python -m EditTMC.trajectory examples/pair.json
 ```
 
 This CPU example needs neither weights nor an external dataset. It finds three edits and six legal orders. Each order is replayed from the reactant, checked against the product graph and its coordination units, and terminated with STOP. A string such as `201` executes edit 2, then edit 0, then edit 1 from the listed edit set. The six-edit budget terminates a sequence automatically.
@@ -28,10 +28,10 @@ This CPU example needs neither weights nor an external dataset. It finds three e
 To exercise the training-to-inference path on one GPU, build a cache for that same pair, take one optimizer step, then run the resulting model. Its purpose is to check the installation and file formats.
 
 ```bash
-python -m BC.scripts.prepare --example examples/pair.json --out runs/demo-cache
-torchrun --standalone --nproc-per-node=1 -m BC.scripts.train \
+python -m EditTMC.scripts.prepare --example examples/pair.json --out runs/demo-cache
+torchrun --standalone --nproc-per-node=1 -m EditTMC.scripts.train \
   --cache runs/demo-cache --run-dir runs/demo --checkpoints runs/demo-weights --epochs 1
-python -m BC.scripts.infer --input examples/pair.json \
+python -m EditTMC.scripts.infer --input examples/pair.json \
   --checkpoint runs/demo-weights/epoch_001.pt --device cpu
 ```
 
@@ -53,17 +53,17 @@ The mechanism LMDB uses a named database `pairs`, UTF-8 pair IDs as keys, and zl
 ## EditTMC training
 
 ```bash
-python -m BC.scripts.prepare --db data/merge_final.lmdb \
+python -m EditTMC.scripts.prepare --db data/merge_final.lmdb \
   --split splits/literature_baselines.csv --witnesses splits/train_witnesses.jsonl.gz \
   --workers 8 --out runs/literature-cache
-torchrun --standalone --nproc-per-node=3 -m BC.scripts.train \
+torchrun --standalone --nproc-per-node=3 -m EditTMC.scripts.train \
   --cache runs/literature-cache --run-dir runs/literature \
   --checkpoints runs/literature-weights --epochs 50 --save-every 10
 ```
 
 For the augmented model, use the qualified training LMDB with `--split splits/augmented_train.csv` and new cache, run and checkpoint directories. Preparation selects only IDs marked `train`, replays the supplied witness, enumerates the legal permutations and caches the pre-edit graph for every reachable prefix. Without a witness, the generator searches for a feasible sequence under the six-edit budget. A search timeout is reported explicitly.
 
-The paper configuration uses eight decoder blocks, width 256, eight attention heads, a global batch of 1,152 and a per-rank microbatch budget of 195,000 padded atom pairs. Each epoch samples one verified order for each pair. Teacher forcing supplies the preceding actions and their replayed graphs. Operation and site cross-entropies supervise the next action. Intercomponent geometry is masked. During free generation the current graph is updated by the model's own edits. [Causal decoder](BC/model/causal_graph_edit_sequence.py) · [Geometry encoder and mask](BC/model/reactant_geometry.py) · [Training entry point](BC/scripts/train.py)
+The paper configuration uses eight decoder blocks, width 256, eight attention heads, a global batch of 1,152 and a per-rank microbatch budget of 195,000 padded atom pairs. Each epoch samples one verified order for each pair. Teacher forcing supplies the preceding actions and their replayed graphs. Operation and site cross-entropies supervise the next action. Intercomponent geometry is masked. During free generation the current graph is updated by the model's own edits. [Causal decoder](EditTMC/model/causal_graph_edit_sequence.py) · [Geometry encoder and mask](EditTMC/model/reactant_geometry.py) · [Training entry point](EditTMC/scripts/train.py)
 
 ## Prediction and evaluation
 
@@ -74,10 +74,10 @@ python -m examples.workflow --be examples/reactant_be.json \
   --alpha checkpoints/alpha.pt --edit checkpoints/edit.pt --device cuda > products.json
 ```
 
-For pairs with measured or precomputed R coordinates, use `python -m BC.scripts.infer --input examples/pair.json --checkpoint checkpoints/edit.pt`. Only the reactant is read for prediction. Rank 1 is the unassisted greedy trajectory. A width-30 beam search supplies up to four additional distinct product graphs. Candidates equivalent under element-preserving graph isomorphism are merged. An illegal greedy trajectory keeps its rank as a miss. Missing ranks cannot contribute a hit.
+For pairs with measured or precomputed R coordinates, use `python -m EditTMC.scripts.infer --input examples/pair.json --checkpoint checkpoints/edit.pt`. Only the reactant is read for prediction. Rank 1 is the unassisted greedy trajectory. A width-30 beam search supplies up to four additional distinct product graphs. Candidates equivalent under element-preserving graph isomorphism are merged. An illegal greedy trajectory keeps its rank as a miss. Missing ranks cannot contribute a hit.
 
 ```bash
-python -m BC.scripts.evaluate --db data/merge_final.lmdb --split splits/literature.csv \
+python -m EditTMC.scripts.evaluate --db data/merge_final.lmdb --split splits/literature.csv \
   --checkpoint checkpoints/edit.pt --device cuda --out test_predictions.jsonl
 ```
 

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import torch
 from AlphaTMC.scripts.infer import load_model as load_geometry, predict_complete
-from BC.scripts.infer import load_model as load_edit, predict
+from EditTMC.scripts.infer import load_model as load_edit, predict
 
 
 def main():

@@ -17,10 +17,10 @@ import networkx as nx
 import numpy as np
 
 from AlphaTMC.model.runtime.constants import TM_SET
-from BC.model.runtime.conservative_edits import ElectronicState
-from BC.model.runtime.donation_units import decompose_units
-from BC.model.runtime.connectivity_pi_sites import CoordinationSite, source_coordination_sites, apply_site
-from BC.model.runtime.connectivity_feature_cache import cached_source, state_memo
+from EditTMC.model.runtime.conservative_edits import ElectronicState
+from EditTMC.model.runtime.donation_units import decompose_units
+from EditTMC.model.runtime.connectivity_pi_sites import CoordinationSite, source_coordination_sites, apply_site
+from EditTMC.model.runtime.connectivity_feature_cache import cached_source, state_memo
 
 
 @cached_source
@@ -283,7 +283,7 @@ class ConnectionDraft:
 
     @state_memo
     def effective_edit_report(self):
-        from BC.model.runtime.connectivity_effective_edits import effective_edit_report
+        from EditTMC.model.runtime.connectivity_effective_edits import effective_edit_report
 
         return effective_edit_report(self)
 
@@ -639,7 +639,7 @@ class ConnectionEnvironment:
         if not self.state.done:
             return self.state, 0.0, False, {}
         self.terminal_result = self.terminal_evaluator(self.state)
-        from BC.model.runtime.connectivity_effective_edits import exploration_outcome
+        from EditTMC.model.runtime.connectivity_effective_edits import exploration_outcome
 
         outcome = exploration_outcome(self.state, self.terminal_result["reward"])
         self.terminal_result = {**self.terminal_result, "exploration": outcome}

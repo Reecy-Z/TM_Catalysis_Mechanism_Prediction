@@ -15,7 +15,7 @@ import numpy as np
 import torch
 from rdkit import Chem
 from scipy.sparse.csgraph import shortest_path
-from BC.model.runtime.conservative_edits import ElectronicState
+from EditTMC.model.runtime.conservative_edits import ElectronicState
 
 PAD, BOS, EOS = "<PAD>", "<BOS>", "<EOS>"
 SYMBOLS = [Chem.GetPeriodicTable().GetElementSymbol(i) for i in range(1, 119)]
