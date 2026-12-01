@@ -9,7 +9,7 @@ python -m pip install pulp==3.3.2
 git clone https://github.com/Reecy-Z/TMC-Lewis-Structure.git third_party/TMC-Lewis-Structure
 git -C third_party/TMC-Lewis-Structure checkout 82e41b51ef7f9150289fd718532e6b0b8d1fdab2
 git -C third_party/TMC-Lewis-Structure apply "$PWD/licenses/edittmc-lewisgen.patch"
-python -m EditTMC.scripts.infer --input examples/pair.json --checkpoint checkpoints/edit.pt > predictions.json
+python -m EditTMC.scripts.infer --input examples/pair.json --checkpoint checkpoints/EditTMC.pt > predictions.json
 python -m EditTMC.scripts.assign_product --input examples/pair.json \
   --predictions predictions.json --rank 1 --out runs/product-assignment
 ```

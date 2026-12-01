@@ -19,6 +19,22 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+## Pretrained checkpoints
+
+The [v1.0.0 release](https://github.com/Reecy-Z/TM_Catalysis_Mechanism_Prediction/releases/tag/v1.0.0) contains the two inference checkpoints used for the paper.
+
+| Checkpoint | Training run | Size |
+| --- | --- | ---: |
+| [AlphaTMC.pt](https://github.com/Reecy-Z/TM_Catalysis_Mechanism_Prediction/releases/download/v1.0.0/AlphaTMC.pt) | Step 100,000, complete TMC-BE to all-atom geometry | 52.02 MiB |
+| [EditTMC.pt](https://github.com/Reecy-Z/TM_Catalysis_Mechanism_Prediction/releases/download/v1.0.0/EditTMC.pt) | Epoch 30, eight-layer decoder trained on 57,398 literature and substrate-augmented pairs | 59.44 MiB |
+
+Save both files in `checkpoints/`, or download them from the repository root with the GitHub CLI. For a private repository, sign in to the CLI with an account that has read access.
+
+```bash
+gh release download v1.0.0 --repo Reecy-Z/TM_Catalysis_Mechanism_Prediction \
+  --pattern 'AlphaTMC.pt' --pattern 'EditTMC.pt' --dir checkpoints
+```
+
 ## A minimal example
 
 ### Generate the geometry with AlphaTMC and predict the product with EditTMC
@@ -27,8 +43,10 @@ The example starts from the TMC-BE of a single 19-atom Pd complex. With checkpoi
 
 ```bash
 python -m examples.workflow --be examples/reactant_be.json \
-  --alpha checkpoints/alpha.pt --edit checkpoints/edit.pt --device cuda > products.json
+  --alpha checkpoints/AlphaTMC.pt --edit checkpoints/EditTMC.pt --device cpu > products.json
 ```
+
+`products.json` contains the 19 reactant coordinates in ångströms and five ranked product graphs with their edit sequences. The top-ranked graph forms the B–B bond and removes both Pd–B connections. To run on an NVIDIA GPU, use `--device cuda`.
 
 ### Replay the reference edits with EditTMC
 
@@ -52,7 +70,7 @@ python -m EditTMC.scripts.infer --input examples/pair.json \
 
 ## Data and splits
 
-The reaction-pair data are distributed separately through [Reecy/Mechanism](https://huggingface.co/datasets/Reecy/Mechanism). Access to that dataset currently requires authorization. Repository examples use derived numerical structures. Paper checkpoints, large databases and GPU caches are not bundled. Supply compatible weights for pretrained inference, or train the example checkpoint above.
+The reaction-pair data are distributed separately through [Reecy/Mechanism](https://huggingface.co/datasets/Reecy/Mechanism). Access to that dataset currently requires authorization. Repository examples use derived numerical structures. The [pretrained checkpoints](#pretrained-checkpoints) and the included example are sufficient to run the prediction workflow.
 
 | Manifest | Train | Validation | Test | Use |
 | --- | ---: | ---: | ---: | --- |
@@ -74,7 +92,7 @@ python -m AlphaTMC.scripts.prepare --records complexes.jsonl --out data/geometry
 torchrun --standalone --nproc-per-node=3 -m AlphaTMC.scripts.train \
   --data data/geometry/data.lmdb --out runs/alpha
 python -m AlphaTMC.scripts.infer --input examples/reactant_be.json \
-  --checkpoint checkpoints/alpha.pt --device cuda --output geometry.json
+  --checkpoint checkpoints/AlphaTMC.pt --device cuda --output geometry.json
 ```
 
 The preparation input is one JSON object per line with `id`, `split` (`train`, `val`, or `test`), `tmc_be` in the [example format](examples/reactant_be.json), and `coordinates_angstrom` in the same explicit-H atom order. Use the supplied geometry split for the paper experiment. The preparer creates the LMDB, relative XYZ files, a split table and the training metadata. Inference needs only the complete TMC-BE and a checkpoint.
@@ -96,11 +114,11 @@ The paper configuration uses eight decoder blocks, width 256, eight attention he
 
 ## EditTMC prediction and evaluation
 
-For pairs with measured or precomputed R coordinates, use `python -m EditTMC.scripts.infer --input examples/pair.json --checkpoint checkpoints/edit.pt`. Only the reactant is read for prediction. Rank 1 is the unassisted greedy trajectory. A width-30 beam search supplies up to four additional distinct product graphs. Candidates equivalent under element-preserving graph isomorphism are merged. An illegal greedy trajectory keeps its rank as a miss. Missing ranks cannot contribute a hit.
+For pairs with measured or precomputed R coordinates, use `python -m EditTMC.scripts.infer --input examples/pair.json --checkpoint checkpoints/EditTMC.pt`. Only the reactant is read for prediction. Rank 1 is the unassisted greedy trajectory. A width-30 beam search supplies up to four additional distinct product graphs. Candidates equivalent under element-preserving graph isomorphism are merged. An illegal greedy trajectory keeps its rank as a miss. Missing ranks cannot contribute a hit.
 
 ```bash
 python -m EditTMC.scripts.evaluate --db data/merge_final.lmdb --split splits/literature.csv \
-  --checkpoint checkpoints/edit.pt --device cuda --out test_predictions.jsonl
+  --checkpoint checkpoints/EditTMC.pt --device cuda --out test_predictions.jsonl
 ```
 
 The evaluator reports Top-1 through Top-5 recovery of the reference binary connectivity graph. All selected pairs enter the denominator. The output records the actions and edge list at each rank, together with the reference product's first matching rank. Electronic assignments can be generated for completed trajectories with the [optional TMC-LewisGen step](docs/lewis-assignment.md).
