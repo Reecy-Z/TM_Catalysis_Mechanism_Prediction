@@ -37,6 +37,22 @@ gh release download v1.0.0 --repo Reecy-Z/TM_Catalysis_Mechanism_Prediction \
 
 ## A minimal example
 
+### Watch AlphaTMC generate ferrocene
+
+Starting from the [TMC-BE of ferrocene](examples/ferrocene/tmc_be.json), AlphaTMC samples Cartesian coordinates for Fe(C₅H₅)₂. The animation shows the initial Gaussian noise and all 50 model updates from one run (seed 20261005, CPU, FP32). The camera and scale are fixed. The sticks and orange Cp-to-Fe donation arrows show the input connectivity and fade in for clarity. Each frame is labeled with its sampling step.
+
+<img src="examples/ferrocene/ferrocene.gif" width="520" alt="AlphaTMC sampling trajectory from Gaussian noise to two cyclopentadienyl rings on opposite sides of iron.">
+
+Download the [animation](examples/ferrocene/ferrocene.gif), the full coordinate trajectory as [multi-frame XYZ](examples/ferrocene/trajectory.xyz) or [multi-job Gaussian input](examples/ferrocene/trajectory.gjf), or the [final geometry as a Gaussian input](examples/ferrocene/ferrocene.gjf). Coordinates are in ångströms. The Gaussian files specify neutral, singlet ferrocene. All coordinates shown come directly from AlphaTMC.
+
+Run the following commands to reproduce the coordinates and animation from the released weights.
+
+```bash
+python -m examples.ferrocene.generate --checkpoint checkpoints/AlphaTMC.pt --out runs/ferrocene
+python -m pip install 'Pillow>=10.1'
+python -m examples.ferrocene.render --xyz runs/ferrocene/trajectory.xyz --out runs/ferrocene/ferrocene.gif
+```
+
 ### Generate the geometry with AlphaTMC and predict the product with EditTMC
 
 The example starts from the TMC-BE of a single 19-atom Pd complex. With checkpoints for both models, the workflow runs AlphaTMC to generate reactant coordinates, then passes those coordinates and the starting TMC-BE to EditTMC to rank candidate product graphs.

@@ -60,9 +60,9 @@ def fixed_velocity_loss(output, velocity_target, atom_mask):
 
 @torch.no_grad()
 def sample_fixed_coordinates(
-    model, inputs, ring_metadata, *, steps=50, seed=20261005, bf16=False, initial_noise=None
+    model, inputs, ring_metadata, *, steps=50, seed=20261005, bf16=False, initial_noise=None, on_frame=None
 ):
-    """Integrate the complete-chemistry coordinate field from centered noise."""
+    """Integrate from centered noise, optionally reporting (step, coordinates) from step 0."""
     if steps < 1:
         raise ValueError("Coordinate sampling requires positive steps")
     mask = inputs["atom_mask"]
@@ -73,6 +73,8 @@ def sample_fixed_coordinates(
     elif initial_noise.shape != (*mask.shape, 3) or initial_noise.device != device:
         raise ValueError("Initial noise must match the padded atom coordinates and device")
     x = center_masked(initial_noise, mask)
+    if on_frame is not None:
+        on_frame(0, x)
     amp = dict(device_type=device.type, dtype=torch.bfloat16, enabled=bf16 and device.type == "cuda")
     model.eval()
     with torch.autocast(**amp):
@@ -89,4 +91,6 @@ def sample_fixed_coordinates(
         if not torch.isfinite(delta).all():
             raise FloatingPointError(f"Nonfinite coordinate update at sampling step {index}")
         x = center_masked(x + delta, mask)
+        if on_frame is not None:
+            on_frame(index + 1, x)
     return x
