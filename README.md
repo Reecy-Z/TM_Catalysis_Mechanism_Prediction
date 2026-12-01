@@ -53,6 +53,22 @@ python -m pip install 'Pillow>=10.1'
 python -m examples.ferrocene.render --xyz runs/ferrocene/trajectory.xyz --out runs/ferrocene/ferrocene.gif
 ```
 
+### Watch EditTMC predict CO migratory insertion
+
+In the Monsanto carbonylation cycle, methyl migrates from Rh to a coordinated CO to form a Rh-bound acetyl group. [Mechanistic study by Haynes et al.](https://doi.org/10.1021/ja00063a030)
+
+<img src="examples/monsanto_co_insertion/edit_sequence.gif" width="720" alt="EditTMC first removes the rhodium–methyl connection, then adds a bond between the methyl and carbonyl carbons. The greedy endpoint matches the reference acetyl connectivity.">
+
+Starting with the [rhodium methyl complex](examples/monsanto_co_insertion/reactant_be.json), the released AlphaTMC checkpoint generated its geometry from noise (50 steps, seed 20261005, CPU). EditTMC then removed Rh–C(methyl), added C(carbonyl)–C(methyl), and selected STOP. Its first-ranked product matches the [reference acetyl connectivity](examples/monsanto_co_insertion/reference_product.json) even with the atom indices held fixed. The frames show the decoder’s successive graphs for this single elementary step. [Five ranked predictions and the input coordinates](examples/monsanto_co_insertion/prediction.json)
+
+```bash
+mkdir -p runs/monsanto
+python -m examples.workflow --be examples/monsanto_co_insertion/reactant_be.json \
+  --alpha checkpoints/AlphaTMC.pt --edit checkpoints/EditTMC.pt --device cpu > runs/monsanto/prediction.json
+python -m examples.monsanto_co_insertion.render --prediction runs/monsanto/prediction.json \
+  --out runs/monsanto/edit_sequence.gif
+```
+
 ### Generate the geometry with AlphaTMC and predict the product with EditTMC
 
 The example starts from the TMC-BE of a single 19-atom Pd complex. With checkpoints for both models, the workflow runs AlphaTMC to generate reactant coordinates, then passes those coordinates and the starting TMC-BE to EditTMC to rank candidate product graphs.
