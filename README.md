@@ -114,7 +114,7 @@ python -m EditTMC.scripts.infer --input examples/pair.json \
 
 ## Data and splits
 
-Hydrogen atom coordinates for AlphaTMC training come from the [BOS-TMC dataset](https://zenodo.org/records/21383037).
+For AlphaTMC training, heavy-atom coordinates come from the [Cambridge Structural Database (CSD)](https://www.ccdc.cam.ac.uk/solutions/software/csd/) and hydrogen atom coordinates come from the [BOS-TMC dataset](https://zenodo.org/records/21383037). Because the [CSD licence restricts redistribution of the original coordinates](https://support.ccdc.cam.ac.uk/support/solutions/articles/103000339607-can-i-redistribute-data-from-the-csd-), this repository provides the [structure IDs and dataset splits](splits/geometry.csv) and omits the full coordinate dataset.
 
 The reaction-pair data are distributed separately through [Reecy/Mechanism](https://huggingface.co/datasets/Reecy/Mechanism). Access to that dataset currently requires authorization. Repository examples use derived numerical structures. The [pretrained checkpoints](#pretrained-checkpoints) and the included example are sufficient to run the prediction workflow.
 
