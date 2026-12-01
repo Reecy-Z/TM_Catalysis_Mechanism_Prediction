@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+runs/
+data/
+checkpoints/
+*_ckpt/
+*.lmdb*
+*.pt
+third_party/

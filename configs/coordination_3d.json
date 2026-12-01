@@ -1,0 +1,20 @@
+{
+  "task": "coordination_3d",
+  "architecture": "masked_joint_probability_gates_v1",
+  "run": "fullH_100k",
+  "inference_mode": "joint_mask_and_coordinates",
+  "sampling_steps": 50,
+  "full_hydrogens": true,
+  "training_entry": "AlphaTMC.scripts.train",
+  "training_objective": "historical joint masked-site CE + SO(3) effective-endpoint MSE",
+  "training_defaults_override": {
+    "pair_budget": 100000,
+    "triangle_budget": 12000000,
+    "max_steps": 100000,
+    "batch_size": 256,
+    "lr": 0.0003,
+    "min_lr": 3e-05,
+    "warmup_steps": 1000,
+    "seed": 20261005
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/MinkaiXu/GeoDiff",
+  "commit": "ea0ca48045a2f7abfccd7f0df449e45eb6eae638",
+  "files": {
+    "LICENSE": "2336d243162805008245ee12288b7ed79beaa245023990b1c4adb2c7ba659a73",
+    "models/epsnet/dualenc.py": "bf65eb074485164acf667054bd810c5bdef4c531880439b57857f681c33cd0d5",
+    "models/common.py": "62280fa2e91aceeacfdb93ea532a100d9a296ffb17043684c0ffa519c4b97896",
+    "models/geometry.py": "3cf14fe7a9d5038c22417df0de75d5ebe2acc0fdc8e5ee605b48193d78e78f91",
+    "models/encoder/schnet.py": "4d98ea53fc12864ba78d36331ecc7d8c511e6a04309c2f12087fb4746e34a80d",
+    "models/encoder/gin.py": "fe97ffe1306757d6b101b3326b5163ebbfd274c82b6f1131109be15774d36977",
+    "models/encoder/edge.py": "cb6657747101bf384697e103272f8b7bfaf5a73439ad3cbcdf021dd206ddc4ff",
+    "models/encoder/__init__.py": "c6771b6903d17c8ea6a22f93ecab2ac5aec4e171078ab9a6a47c2acda4e6c65d",
+    "configs/drugs_default.yml": "c7f43f412f7baf39d8a110354b76795859241af604346f90107c6dbde389a7a8"
+  }
+}

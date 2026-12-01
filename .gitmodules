@@ -1,0 +1,6 @@
+[submodule "baseline/G2S/model/graph2smiles_upstream"]
+	path = baseline/G2S/model/graph2smiles_upstream
+	url = https://github.com/coleygroup/Graph2SMILES.git
+[submodule "baseline/G2S/model/opennmt_py_1_2_0"]
+	path = baseline/G2S/model/opennmt_py_1_2_0
+	url = https://github.com/OpenNMT/OpenNMT-py.git

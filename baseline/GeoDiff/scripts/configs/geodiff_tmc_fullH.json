@@ -1,0 +1,26 @@
+{
+  "architecture_version": "geodiff_tmc_fullH_v1",
+  "data": "data/geometry/data.lmdb",
+  "split_manifest": "data/geometry/splits.csv",
+  "chemical_condition": "targets.tmc_be (complete repaired TMC-BE, not masked)",
+  "all_hydrogens_explicit": true,
+  "model": {
+    "hidden_dim": 128,
+    "num_convs": 6,
+    "num_convs_local": 4,
+    "cutoff": 10.0,
+    "edge_order": 3,
+    "num_diffusion_timesteps": 5000,
+    "beta_start": 1e-07,
+    "beta_end": 0.002,
+    "global_loss_weight": 2.0,
+    "local_loss_weight": 5.0,
+    "distance_epsilon": 1e-08,
+    "residual_init_scale": 0.01,
+    "score_init_scale": 0.01
+  },
+  "loss_reduction": "mean over all explicit atoms, H included, no geometry auxiliary loss",
+  "sampler": "upstream generalized with Langevin caps; full schedule by default",
+  "short_sampling": "explicitly respaced full timeline including t=0",
+  "training_budget": "100 epochs of 96,873 training complexes"
+}

@@ -1,0 +1,25 @@
+{
+  "task": "all_atom_3d",
+  "architecture": "alphatmc1_complete_no_stage_c_film_v1",
+  "run": "alphatmc1_100k",
+  "inference_mode": "fixed_complete_tmc_be",
+  "sampling_steps": 50,
+  "full_hydrogens": true,
+  "training_entry": "AlphaTMC.scripts.train",
+  "training_task": "complete_tmc_be",
+  "coordinate_target": "kabsch_endpoint",
+  "training_objective": "Kabsch-align centered Gaussian noise to centered GT, interpolate, and regress the GT endpoint with per-complex all-atom MSE",
+  "training_defaults_override": {
+    "pair_budget": 120000,
+    "triangle_budget": 20000000,
+    "factorized_pair_linear": true,
+    "max_steps": 100000,
+    "batch_size": 256,
+    "lr": 0.0003,
+    "min_lr": 3e-05,
+    "warmup_steps": 1000,
+    "seed": 20261005,
+    "coordinate_target": "kabsch_endpoint",
+    "no_stage_c_film": true
+  }
+}

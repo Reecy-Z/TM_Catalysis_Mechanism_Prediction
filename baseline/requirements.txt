@@ -1,0 +1,4 @@
+-r ../requirements.txt
+numba>=0.59
+pybind11>=2.11
+selfies==1.0.3

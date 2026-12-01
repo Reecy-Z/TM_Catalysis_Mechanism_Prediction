@@ -1,0 +1,412 @@
+diff --git a/Lewis-engine-ILP.py b/Lewis-engine-ILP.py
+index 84a58d6..f4d4231 100644
+--- a/Lewis-engine-ILP.py
++++ b/Lewis-engine-ILP.py
+@@ -116,37 +116,52 @@ TM_SET = {
+     "Ho", "Er", "Tm", "Yb", "Lu",
+ }
+ 
++# Includes formal oxidation states observed at curated EditTMC reference endpoints.
+ TM_COMMON_OXIDATION_STATES = {
+-    "Sc": [3],
+-    "Ti": [2, 3, 4],
+-    "V": [-1, 1, 2, 3, 4, 5],
+-    "Cr": [0, 2, 3, 4, 6],
+-    "Mn": [-1, 1, 2, 3, 4, 5, 6, 7],
+-    "Fe": [0, 2, 3, 4],
+-    "Co": [-1, 1, 2, 3],
+-    "Ni": [0, 2, 4],
+-    "Cu": [1, 2, 3],
+-    "Zn": [2],
++    "Sc": [1, 3],
++    "Ti": [1, 2, 3, 4],
++    "V": [-1, 0, 1, 2, 3, 4, 5],
++    "Cr": [0, 1, 2, 3, 4, 6],
++    "Mn": [-1, 0, 1, 2, 3, 4, 5, 6, 7],
++    "Fe": [-2, -1, 0, 1, 2, 3, 4, 5],
++    "Co": [-1, 0, 1, 2, 3, 5],
++    "Ni": [0, 1, 2, 3, 4],
++    "Cu": [0, 1, 2, 3, 4],
++    "Zn": [0, 1, 2],
+     "Y": [3],
+     "Zr": [2, 4],
+     "Nb": [1, 3, 4, 5],
+-    "Mo": [0, 2, 3, 4, 5, 6],
++    "Mo": [0, 1, 2, 3, 4, 5, 6],
+     "Tc": [1, 2, 3, 4, 5, 6, 7],
+-    "Ru": [0, 2, 3, 4, 5, 6, 7, 8],
+-    "Rh": [1, 3],
+-    "Pd": [0, 2, 4],
+-    "Ag": [1, 3],
+-    "Cd": [1, 2],
++    "Ru": [0, 1, 2, 3, 4, 5, 6, 7, 8],
++    "Rh": [-1, 1, 2, 3, 4, 5],
++    "Pd": [0, 1, 2, 3, 4],
++    "Ag": [0, 1, 2, 3],
++    "Cd": [0, 1, 2],
+     "La": [3],
++    "Ce": [3, 4],
++    "Pr": [3],
++    "Nd": [3],
++    "Pm": [3],
++    "Sm": [3],
++    "Eu": [2, 3],
++    "Gd": [3],
++    "Tb": [3],
++    "Dy": [3],
++    "Ho": [3],
++    "Er": [3],
++    "Tm": [3],
++    "Yb": [2, 3],
++    "Lu": [3],
+     "Hf": [4],
+     "Ta": [1, 3, 4, 5],
+     "W": [0, 2, 3, 4, 5, 6],
+     "Re": [1, 2, 3, 4, 5, 6, 7],
+     "Os": [0, 2, 3, 4, 5, 6, 7, 8],
+     "Ir": [1, 3, 5],
+-    "Pt": [0, 2, 4],
++    "Pt": [0, 1, 2, 3, 4, 6],
+     "Au": [1, 3],
+-    "Hg": [1, 2],
++    "Hg": [0, 1, 2],
+ }
+ 
+ # Standard covalent bond capacities
+@@ -530,8 +545,9 @@ def _prune_si_over_coordination(atoms, edges, max_degree=4):
+ 
+ def _prune_saturated_bc_metal_contacts(atoms, edges, max_nonmetal_degree=4):
+     """
+-    If B or C already has *max_nonmetal_degree* non-metal neighbors, drop all
+-    TM–B / TM–C contacts. Saturated [BR4]− and CR4 cannot take an extra metal
++    If B, Al or C already has *max_nonmetal_degree* non-metal neighbors, drop
++    their direct TM contacts in this four-coordinate main-group model.
++    Saturated [BR4]−, [AlR4]− and CR4 do not take an extra direct metal
+     coordination in the connectivity graph.
+     """
+     if not edges:
+@@ -539,14 +555,14 @@ def _prune_saturated_bc_metal_contacts(atoms, edges, max_nonmetal_degree=4):
+     atom_el = {a[0]: a[1] for a in atoms}
+     nonmetal_nbrs: dict[int, set[int]] = defaultdict(set)
+     for i, j, ei, ej in edges:
+-        if ei in ("B", "C") and not is_tm(ej):
++        if ei in ("B", "Al", "C") and not is_tm(ej):
+             nonmetal_nbrs[i].add(j)
+-        if ej in ("B", "C") and not is_tm(ei):
++        if ej in ("B", "Al", "C") and not is_tm(ei):
+             nonmetal_nbrs[j].add(i)
+     saturated = {
+         idx
+         for idx, nbrs in nonmetal_nbrs.items()
+-        if atom_el.get(idx) in ("B", "C") and len(nbrs) >= max_nonmetal_degree
++        if atom_el.get(idx) in ("B", "Al", "C") and len(nbrs) >= max_nonmetal_degree
+     }
+     if not saturated:
+         return edges
+@@ -653,7 +669,7 @@ def check_octet_violations(
+     """
+     violations = []
+     check_syms = {
+-        "C", "N", "O", "S", "P", "B", "Si", "Se", "Te", "F", "Cl", "Br", "I",
++        "C", "N", "O", "S", "P", "B", "Al", "Si", "Se", "Te", "F", "Cl", "Br", "I",
+     }
+ 
+     for i, sym in enumerate(atoms):
+@@ -672,7 +688,7 @@ def check_octet_violations(
+         if fc_val != 0 and total_e == neutral_val:
+             continue
+ 
+-        if sym in ("B", "Si", "P", "Ge", "Sn", "As", "Sb", "Se", "Te", "Pb", "Bi"):
++        if sym in ("B", "Al", "Si", "P", "Ge", "Sn", "As", "Sb", "Se", "Te", "Pb", "Bi"):
+             if bond_e >= 3:
+                 continue
+ 
+@@ -1024,9 +1040,9 @@ def _non_tm_lewis_degree(idx, atoms, adj_lewis) -> int:
+     return sum(1 for nb in adj_lewis.get(idx, ()) if not is_TM(atoms[nb]))
+ 
+ 
+-def _is_z_type_boron_atom(idx, atoms, adj_lewis) -> bool:
+-    """Neutral BR3 (three non-metal Lewis neighbours) is a Z-type acceptor."""
+-    return atoms[idx] == "B" and _non_tm_lewis_degree(idx, atoms, adj_lewis) == 3
++def _is_z_type_group13_atom(idx, atoms, adj_lewis) -> bool:
++    """BR3/AlR3 (three non-metal Lewis neighbours) are Z-type acceptors."""
++    return atoms[idx] in ("B", "Al") and _non_tm_lewis_degree(idx, atoms, adj_lewis) == 3
+ 
+ 
+ def _ilp_cbc_records_for_eta_group(
+@@ -1038,10 +1054,11 @@ def _ilp_cbc_records_for_eta_group(
+     *,
+     atoms=None,
+     pi_min_order=None,
++    excluded_pi_pairs=(),
+ ):
+     """
+     η fragment: ILP bo(M–L)>0 → X; dative ends with bo(L–L')≥pi_min_order → one L pair;
+-    remaining dative coordinators → single-atom L if lp > 0, or Z if tricoordinate B.
++    remaining dative coordinators → single-atom L if lp > 0, or Z if tricoordinate B/Al.
+     """
+     if pi_min_order is None:
+         pi_min_order = ILP_ETA_PI_BOND_MIN_ORDER
+@@ -1055,7 +1072,7 @@ def _ilp_cbc_records_for_eta_group(
+     in_pair = set()
+     for a in sorted(dative):
+         for b in adj_lewis[a]:
+-            if b not in dative or b <= a:
++            if b not in dative or b <= a or (a, b) in excluded_pi_pairs:
+                 continue
+             if bo_ij(a, b) >= pi_min_order:
+                 records.append(((a, b), "L"))
+@@ -1063,7 +1080,7 @@ def _ilp_cbc_records_for_eta_group(
+                 in_pair.add(b)
+     for i in sorted(dative):
+         if i not in in_pair:
+-            if atoms is not None and _is_z_type_boron_atom(i, atoms, adj_lewis):
++            if atoms is not None and _is_z_type_group13_atom(i, atoms, adj_lewis):
+                 records.append(((i,), "Z"))
+                 continue
+             lp_cnt = lp_lewis.get(i, 0) if lp_lewis else 0
+@@ -1104,7 +1121,9 @@ def _eta_group_internal_lp_edge_keys(
+     return sorted(keys)
+ 
+ 
+-_SIGMA_AGOSTIC_H_PARENTS = frozenset({"B", "C", "Si", "Al", "Ga"})
++# These reference X-H donors require contacts from both ends of the bond.
++_SIGMA_XH_TWO_CONTACT_PARENTS = frozenset({"N", "O", "Ge", "Cl"})
++_SIGMA_AGOSTIC_H_PARENTS = frozenset({"B", "C", "Si", "Al", "Ga"}) | _SIGMA_XH_TWO_CONTACT_PARENTS
+ _DIHYDROGEN_HH_MAX = 1.15
+ 
+ 
+@@ -1118,6 +1137,7 @@ def _cbc_record_for_h_neighbor(
+     bo_ij,
+     *,
+     seen_hh_pairs=None,
++    require_explicit_sigma_contacts=False,
+ ):
+     """
+     CBC class for H in the metal coordination sphere.
+@@ -1164,7 +1184,14 @@ def _cbc_record_for_h_neighbor(
+             return (pair, "L")
+ 
+     if len(h_nbrs) == 1 and atoms[h_nbrs[0]] in _SIGMA_AGOSTIC_H_PARENTS:
+-        return ((h_nbrs[0], h_idx), "L")
++        parent = h_nbrs[0]
++        if require_explicit_sigma_contacts and not {h_idx, parent} <= adj_full[metal_idx]:
++            return None
++        if atoms[parent] not in _SIGMA_XH_TWO_CONTACT_PARENTS or (
++            parent in adj_full[metal_idx] and bo_ij(parent, h_idx) == 1
++            and bo_ij(parent, metal_idx) == 0
++        ):
++            return ((parent, h_idx), "L")
+ 
+     if len(h_nbrs) == 1 and atoms[h_nbrs[0]] in ("N", "O", "S", "F", "Cl", "Br", "I"):
+         return ((h_idx,), "X")
+@@ -1924,20 +1951,29 @@ def apply_eta_covalent_pi_corrections(
+     return bonds_out, lp_out, fc_out
+ 
+ 
+-def _sigma_bh_l_only_records(atoms, records):
+-    """B-H in the metal coordination environment is L; isolated BR3 stays Z.
++def _sigma_bh_l_only_records(atoms, records, *, inferred=True):
++    """B-H/Al-H sigma donation is L; isolated BR3/AlR3 acceptance stays Z.
+ 
+-    H must belong to the same B-H sigma-donation record, not just be any
++    H must belong to the same B-H/Al-H sigma-donation record, not just be any
+     nearby hydrogen. These L records come from metal-adjacency filtering.
+-    A singleton tricoordinate-B Z record without such B-H donation is retained.
++    A singleton tricoordinate-B/Al Z record without such B-H donation is retained.
+     """
+-    donating_boron = {
++    donating_group13 = {
+         i for group, typ in records if typ == "L" and len(group) == 2
+-        and sorted(atoms[j] for j in group) == ["B", "H"]
+-        for i in group if atoms[i] == "B"
++        and sorted(atoms[j] for j in group) in (["B", "H"], ["Al", "H"])
++        for i in group if atoms[i] in ("B", "Al")
++    }
++    # Inferred coordination: a contact already accounted for by this X-H
++    # unit alone does not establish a separate lone-pair donation from X.
++    sigma_parents = {
++        i for group, typ in records if inferred and typ == "L" and len(group) == 2
++        and any(atoms[j] == "H" for j in group)
++        for i in group if atoms[i] in _SIGMA_XH_TWO_CONTACT_PARENTS
+     }
+-    return [(group, typ) for group, typ in records
+-            if not (typ == "Z" and len(group) == 1 and group[0] in donating_boron)]
++    return [(group, typ) for group, typ in records if len(group) != 1 or not (
++        (typ == "Z" and group[0] in donating_group13)
++        or (typ == "L" and group[0] in sigma_parents)
++    )]
+ 
+ 
+ def classify_cbc_ligands(atoms, coords, bo, lp, fc, charge=0, *, metal_adjacency_edges=None):
+@@ -2044,7 +2080,7 @@ def classify_cbc_ligands(atoms, coords, bo, lp, fc, charge=0, *, metal_adjacency
+                     if (
+                         bo_lewis.get(key_ml, 0) <= 0
+                         and is_saturated_no_lp(lig)
+-                        and not _is_z_type_boron_atom(lig, atoms, lewis_adj)
++                        and not _is_z_type_group13_atom(lig, atoms, lewis_adj)
+                     ):
+                         continue
+                     if not _within_cov_bond_cutoff(d_ij, sym_tm, sym_lig):
+@@ -2053,11 +2089,11 @@ def classify_cbc_ligands(atoms, coords, bo, lp, fc, charge=0, *, metal_adjacency
+                 elif _within_cov_bond_cutoff(d_ij, si, sj):
+                     bonds.append((i, j))
+ 
+-        # Geometric M–L with b_tm=0: keep C (η/haptic) and Z-type BR3; others need lp > 0.
++        # Geometric M–L with b_tm=0: keep C (η/haptic) and Z-type BR3/AlR3; others need lp > 0.
+         for tm, lig in ml_bo_zero:
+             if (
+                 atoms[lig] != "C"
+-                and not _is_z_type_boron_atom(lig, atoms, lewis_adj)
++                and not _is_z_type_group13_atom(lig, atoms, lewis_adj)
+                 and _effective_lp(lig) <= 0
+             ):
+                 continue
+@@ -2356,7 +2392,7 @@ def print_cbc_report(
+             a = atom_tuple[0]
+             return math.sqrt(sum((coords[metal_idx][k] - coords[a][k]) ** 2 for k in range(3)))
+         a, b = atom_tuple
+-        if atoms[b] == "H" and atoms[a] in ("B", "C", "Si", "Al", "Ga"):
++        if atoms[b] == "H" and atoms[a] in _SIGMA_AGOSTIC_H_PARENTS:
+             return math.sqrt(sum((coords[metal_idx][k] - coords[b][k]) ** 2 for k in range(3)))
+         dists = [
+             math.sqrt(sum((coords[metal_idx][k] - coords[x][k]) ** 2 for k in range(3)))
+@@ -2381,8 +2417,8 @@ def print_cbc_report(
+             a, b = atom_tuple
+             if atoms[a] == "H" and atoms[b] == "H":
+                 return "η²-H₂ dihydrogen — σ(H-H) dative donor"
+-            if atoms[b] == "H" and atoms[a] in ("B", "C", "Si", "Al", "Ga"):
+-                return f"agostic {atoms[a]}-H σ-bond → σ-complex dative donation to M"
++            if atoms[b] == "H" and atoms[a] in _SIGMA_AGOSTIC_H_PARENTS:
++                return f"{atoms[a]}-H σ-bond → σ-complex dative donation to M"
+             bond_type = "C=C" if (atoms[a] == "C" and atoms[b] == "C") else (
+                 "N=N" if (atoms[a] == "N" and atoms[b] == "N") else "π"
+             )
+@@ -2548,14 +2584,14 @@ def _non_tm_degree(idx, atom_el, edges) -> int:
+     return len(_non_tm_neighbors_in_edges(idx, atom_el, edges))
+ 
+ 
+-def _is_tricoordinate_boron(idx, atom_el, edges) -> bool:
+-    """B with exactly three non-metal connectivity neighbors (M–B ignored)."""
+-    return atom_el.get(idx) == "B" and _non_tm_degree(idx, atom_el, edges) == 3
++def _is_tricoordinate_group13(idx, atom_el, edges) -> bool:
++    """B/Al with exactly three non-metal connectivity neighbors (TM contact ignored)."""
++    return atom_el.get(idx) in ("B", "Al") and _non_tm_degree(idx, atom_el, edges) == 3
+ 
+ 
+-def _is_tetracoordinate_boron(idx, atom_el, edges) -> bool:
+-    """B with exactly four non-metal connectivity neighbors (M–B ignored)."""
+-    return atom_el.get(idx) == "B" and _non_tm_degree(idx, atom_el, edges) == 4
++def _is_tetracoordinate_group13(idx, atom_el, edges) -> bool:
++    """B/Al with exactly four non-metal connectivity neighbors (TM contact ignored)."""
++    return atom_el.get(idx) in ("B", "Al") and _non_tm_degree(idx, atom_el, edges) == 4
+ 
+ 
+ def _p_is_octet_phosphonium(p_idx, atom_el, edges) -> bool:
+@@ -3361,7 +3397,7 @@ def build_bond_order_ilp(
+     eta_c_ids = set(_eta_carbon_atom_ids(atoms, edges))
+ 
+     lp, oct_plus, oct_minus, q, abs_q, q_neg = {}, {}, {}, {}, {}, {}
+-    b_oct8_choice = {}
++    group13_oct8_choice = {}
+     c_oct8_choice = {}
+     si_oct8_choice = {}
+     s_oct_choice = {}
+@@ -3379,9 +3415,9 @@ def build_bond_order_ilp(
+         lp[i] = pulp.LpVariable(f"lp_{i}", lowBound=0, cat="Integer")
+         oct_plus[i] = pulp.LpVariable(f"octp_{i}", lowBound=0, cat="Integer")
+         oct_minus[i] = pulp.LpVariable(f"octm_{i}", lowBound=0, cat="Integer")
+-        if el == "B":
+-            # For boron: choose 6e (y=0) vs 8e (y=1) local-electron target.
+-            b_oct8_choice[i] = pulp.LpVariable(f"b8_{i}", cat="Binary")
++        if el in ("B", "Al"):
++            # For B/Al: choose 6e (y=0) vs 8e (y=1) local-electron target.
++            group13_oct8_choice[i] = pulp.LpVariable(f"{el.lower()}8_{i}", cat="Binary")
+         if el == "C" and i in tm_neighbor_atoms and i not in eta_c_ids:
+             # Non-η TM-bound C (carbene / related): 6e vs 8e. η-C stays 8e below.
+             c_oct8_choice[i] = pulp.LpVariable(f"c8_{i}", cat="Binary")
+@@ -3431,15 +3467,15 @@ def build_bond_order_ilp(
+             prob += abs_q[i] >= -q[i]
+             prob += q_neg[i] >= -q[i]
+             continue
+-        if el == "B" and i in b_oct8_choice:
+-            # Non-TM degree 3 → 6e (neutral BR3); degree 4 → 8e ([BR4]−).
++        if el in ("B", "Al") and i in group13_oct8_choice:
++            # Non-TM degree 3 → 6e (neutral BR3/AlR3); degree 4 → 8e ([BR4]−/[AlR4]−).
+             # Other degrees keep the 6e/8e choice variable.
+-            if _is_tricoordinate_boron(i, atom_el, edges):
++            if _is_tricoordinate_group13(i, atom_el, edges):
+                 oct_target = 6
+-            elif _is_tetracoordinate_boron(i, atom_el, edges):
++            elif _is_tetracoordinate_group13(i, atom_el, edges):
+                 oct_target = 8
+             else:
+-                oct_target = 6 + 2 * b_oct8_choice[i]
++                oct_target = 6 + 2 * group13_oct8_choice[i]
+         elif el == "C" and i in eta_c_ids:
+             oct_target = 8
+         elif el == "C" and i in c_oct8_choice:
+@@ -3492,6 +3528,13 @@ def build_bond_order_ilp(
+     for tm, lig in tm_nm_keys:
+         if not _force_monatomic_ml_single_cov(lig, atom_el, edges):
+             continue
++        # Intact HCl can be a two-atom L donor. A standalone chloride
++        # retains its existing covalent single-bond constraint.
++        if atom_el[lig] == "Cl" and any(
++            atom_el[j] == "H" and (tm, j) in b_tm
++            for j in _non_tm_neighbors_in_edges(lig, atom_el, edges)
++        ):
++            continue
+         prob += z_cov_tm[(tm, lig)] == 1
+         prob += u2_tm[(tm, lig)] == 0
+         prob += u3_tm[(tm, lig)] == 0
+@@ -3509,10 +3552,10 @@ def build_bond_order_ilp(
+     }
+     base.LAST_PEROXIDE_O2 = peroxide_o2
+ 
+-    # Tricoordinate B (three non-metal neighbours) + M–B: Z-type acceptor.
+-    # Force b_tm=0 so B stays 6e; the metal donates to B (CBC Z, M→B dative).
++    # Tricoordinate B/Al (three non-metal neighbours) + TM: Z-type acceptor.
++    # Force b_tm=0 so B/Al stays 6e; CBC Z records the metal→acceptor arrow.
+     for tm, lig in tm_nm_keys:
+-        if _is_tricoordinate_boron(lig, atom_el, edges):
++        if _is_tricoordinate_group13(lig, atom_el, edges):
+             prob += z_cov_tm[(tm, lig)] == 0
+             prob += b_tm[(tm, lig)] == 0
+ 
+@@ -3708,8 +3751,8 @@ def build_bond_order_ilp(
+             continue
+         if atom_el[lig] == "H" and not _force_monatomic_ml_single_cov(lig, atom_el, edges):
+             continue
+-        # Z-type BR3: empty p orbital, no lone pair on B.
+-        if _is_tricoordinate_boron(lig, atom_el, edges):
++        # Z-type BR3/AlR3: empty p orbital, no donor lone pair required.
++        if _is_tricoordinate_group13(lig, atom_el, edges):
+             continue
+         # b_tm ∈ {0,1,2,3}. Enforce lp>=1 when b_tm==0, else lp>=0.
+         prob += lp[lig] >= 1 - b_tm[(tm, lig)]
+@@ -4008,8 +4051,8 @@ def infer_dative_ml_pairs_cbc(
+     Single-atom L donors (e.g. N with lp) → one dative arrow each (L→M).
+     η-type L (including paired atom tuples) → one dative per ring/contact atom
+     with b_tm=0 (e.g. Cp η⁵ → five C->M arrows).
+-    CBC Z (tricoordinate B) is stored on ``LAST_Z_DATIVE_ML_PAIRS`` as
+-    1-based (tm, lig) for M→B arrows.
++    CBC Z (tricoordinate B/Al) is stored on ``LAST_Z_DATIVE_ML_PAIRS`` as
++    1-based (tm, lig) for M→B/Al arrows.
+     Returns (tm, lig) with 1-based atom indices (ligand donates to TM).
+     """
+     adjacency = metal_adjacency_edges if metal_adjacency_edges is not None else edges
+@@ -4487,7 +4530,7 @@ def build_tmc_be(
+         if not is_TM(atom_syms[metal_pos]):
+             continue
+         records_out = []
+-        records = _sigma_bh_l_only_records(atom_syms, cbc_interaction_records[metal_pos])
++        records = _sigma_bh_l_only_records(atom_syms, cbc_interaction_records[metal_pos], inferred=False)
+         for atom_tuple, cbc_type in records:
+             donor_positions = [int(pos) for pos in atom_tuple]
+             if any(not 0 <= pos < n_atoms for pos in donor_positions):
+@@ -4732,4 +4775,3 @@ def main():
+ 
+ if __name__ == "__main__":
+     main()
+-

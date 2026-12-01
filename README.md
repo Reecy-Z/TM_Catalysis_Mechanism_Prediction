@@ -1,0 +1,102 @@
+# Transition-metal catalysis mechanism prediction
+
+**AlphaTMC** generates an explicit-hydrogen 3D structure from the asymmetric TMC-BE matrix of a transition-metal complex. **EditTMC** uses the reactant TMC-BE and geometry to predict the product connectivity of one elementary step. Its eight-layer causal decoder conditions each edit on the current connectivity graph and the preceding edits. The repository includes the data splits, trajectory generator, training and inference programs, and four comparison models.
+
+## Installation
+
+Run the commands below from the repository root. The reference environment uses Linux, Python 3.11 and PyTorch 2.5.1. The trajectory example and model inference can run on CPU. The paper's EditTMC training configuration uses CUDA, NCCL and BF16-capable GPUs.
+
+```bash
+git clone --recurse-submodules https://github.com/Reecy-Z/TM_Catalysis_Mechanism_Prediction.git
+cd TM_Catalysis_Mechanism_Prediction
+python -m venv .venv
+source .venv/bin/activate
+# Install torch==2.5.1 with a CUDA build suitable for your machine for GPU training.
+python -m pip install -r requirements.txt
+```
+
+## A minimal example
+
+The example is a 19-atom Pd literature training pair involving two boryl groups. The reference step removes both metal–B connections and forms a B–B bond. Atoms 0 and 5 are B, and atom 14 is Pd. All indices in the edit representation are zero-based. [Source article](https://doi.org/10.1021/acs.organomet.3c00367) · [Input pair](examples/pair.json) · [Expected trajectory](examples/expected_trajectory.json)
+
+```bash
+python -m BC.trajectory examples/pair.json
+```
+
+This CPU example needs neither weights nor an external dataset. It finds three edits and six legal orders. Each order is replayed from the reactant, checked against the product graph and its coordination units, and terminated with STOP. A string such as `201` executes edit 2, then edit 0, then edit 1 from the listed edit set. The six-edit budget terminates a sequence automatically.
+
+To exercise the training-to-inference path on one GPU, build a cache for that same pair, take one optimizer step, then run the resulting model. Its purpose is to check the installation and file formats.
+
+```bash
+python -m BC.scripts.prepare --example examples/pair.json --out runs/demo-cache
+torchrun --standalone --nproc-per-node=1 -m BC.scripts.train \
+  --cache runs/demo-cache --run-dir runs/demo --checkpoints runs/demo-weights --epochs 1
+python -m BC.scripts.infer --input examples/pair.json \
+  --checkpoint runs/demo-weights/epoch_001.pt --device cpu
+```
+
+## Data and splits
+
+The reaction-pair data are distributed separately through [Reecy/Mechanism](https://huggingface.co/datasets/Reecy/Mechanism). Access to that dataset currently requires authorization. Repository examples use derived numerical structures. Paper checkpoints, large databases and GPU caches are not bundled. Supply compatible weights for pretrained inference, or train the example checkpoint above.
+
+| Manifest | Train | Validation | Test | Use |
+| --- | ---: | ---: | ---: | --- |
+| [Final literature split](splits/literature.csv) | 17,942 | 1,064 | 2,120 | Final literature dataset in `merge_final.lmdb` |
+| [Literature comparison snapshot](splits/literature_baselines.csv) | 17,941 | 1,064 | 2,120 | Published literature-only EditTMC, G2S and WLDN runs |
+| [Substrate-augmented training IDs](splits/augmented_train.csv) | 57,398 | — | — | 17,942 literature pairs plus 39,456 substrate-derived pairs |
+| [Geometry split](splits/geometry.csv) | 96,873 | 12,106 | 12,126 | AlphaTMC, GeoDiff and ConfGF |
+
+The final literature split adds one training pair to the comparison snapshot. The validation and test IDs coincide. Substrate augmentation is restricted to training. The augmentation manifest gives the parent of each derived pair. Reproducing the augmented run requires the final training records with **qualified reactant coordinates and corrected endpoint matrices**. The larger `merge_substrate.lmdb` is the substrate-scope collection and by itself does not reproduce these inputs. The [training witnesses](splits/train_witnesses.jsonl.gz) give one verified edit sequence per pair. Enumerating their legal orders yielded 951,169 trajectories in the augmented training run.
+
+The mechanism LMDB uses a named database `pairs`, UTF-8 pair IDs as keys, and zlib-compressed JSON as values. Each record contains `pair_id`, `reactant` and `product`. Both endpoints share atom order and provide `symbols`, `total_charge`, and `tmc_be` with integer matrix `B` and `electron_count_mask`. The geometry-conditioned model additionally requires reactant `coordinates_angstrom`. These are distinct data formats from the single-complex geometry database described below.
+
+## EditTMC training
+
+```bash
+python -m BC.scripts.prepare --db data/merge_final.lmdb \
+  --split splits/literature_baselines.csv --witnesses splits/train_witnesses.jsonl.gz \
+  --workers 8 --out runs/literature-cache
+torchrun --standalone --nproc-per-node=3 -m BC.scripts.train \
+  --cache runs/literature-cache --run-dir runs/literature \
+  --checkpoints runs/literature-weights --epochs 50 --save-every 10
+```
+
+For the augmented model, use the qualified training LMDB with `--split splits/augmented_train.csv` and new cache, run and checkpoint directories. Preparation selects only IDs marked `train`, replays the supplied witness, enumerates the legal permutations and caches the pre-edit graph for every reachable prefix. Without a witness, the generator searches for a feasible sequence under the six-edit budget. A search timeout is reported explicitly.
+
+The paper configuration uses eight decoder blocks, width 256, eight attention heads, a global batch of 1,152 and a per-rank microbatch budget of 195,000 padded atom pairs. Each epoch samples one verified order for each pair. Teacher forcing supplies the preceding actions and their replayed graphs. Operation and site cross-entropies supervise the next action. Intercomponent geometry is masked. During free generation the current graph is updated by the model's own edits. [Causal decoder](BC/model/causal_graph_edit_sequence.py) · [Geometry encoder and mask](BC/model/reactant_geometry.py) · [Training entry point](BC/scripts/train.py)
+
+## Prediction and evaluation
+
+With trained weights, generate a geometry and use it immediately as the EditTMC input. This example accepts a single connected metal complex.
+
+```bash
+python -m examples.workflow --be examples/reactant_be.json \
+  --alpha checkpoints/alpha.pt --edit checkpoints/edit.pt --device cuda > products.json
+```
+
+For pairs with measured or precomputed R coordinates, use `python -m BC.scripts.infer --input examples/pair.json --checkpoint checkpoints/edit.pt`. Only the reactant is read for prediction. Rank 1 is the unassisted greedy trajectory. A width-30 beam search supplies up to four additional distinct product graphs. Candidates equivalent under element-preserving graph isomorphism are merged. An illegal greedy trajectory keeps its rank as a miss. Missing ranks cannot contribute a hit.
+
+```bash
+python -m BC.scripts.evaluate --db data/merge_final.lmdb --split splits/literature.csv \
+  --checkpoint checkpoints/edit.pt --device cuda --out test_predictions.jsonl
+```
+
+The evaluator reports Top-1 through Top-5 recovery of the reference binary connectivity graph. All selected pairs enter the denominator. The output records the actions and edge list at each rank, together with the reference product's first matching rank. Electronic assignments can be generated for completed trajectories with the [optional TMC-LewisGen step](docs/lewis-assignment.md).
+
+## AlphaTMC training and inference
+
+AlphaTMC conditions a coordinate generator on the complete TMC-BE. The paper model uses atom and pair widths of 320 and 128, three atom layers, three ligand layers and six dynamic layers. Training regresses the aligned endpoint. Inference starts from Gaussian noise and uses 50 sampling steps by default. [Model](AlphaTMC/model/complete_model.py) · [Training configuration](configs/all_atom_3d.json)
+
+```bash
+python -m AlphaTMC.scripts.prepare --records complexes.jsonl --out data/geometry
+torchrun --standalone --nproc-per-node=3 -m AlphaTMC.scripts.train \
+  --data data/geometry/data.lmdb --out runs/alpha
+python -m AlphaTMC.scripts.infer --input examples/reactant_be.json \
+  --checkpoint checkpoints/alpha.pt --device cuda --output geometry.json
+```
+
+The preparation input is one JSON object per line with `id`, `split` (`train`, `val`, or `test`), `tmc_be` in the [example format](examples/reactant_be.json), and `coordinates_angstrom` in the same explicit-H atom order. Use the supplied geometry split for the paper experiment. The preparer creates the LMDB, relative XYZ files, a split table and the training metadata. Inference needs only the complete TMC-BE and a checkpoint.
+
+## Baselines and licensing
+
+[Baseline instructions](docs/baselines.md) cover WLDN and Graph2SMILES (G2S) for product prediction and GeoDiff and ConfGF for 3D generation. They include data preparation, training and inference commands and identify upstream revisions. Project code is released under the [MIT License](LICENSE). Third-party code retains its upstream license.
