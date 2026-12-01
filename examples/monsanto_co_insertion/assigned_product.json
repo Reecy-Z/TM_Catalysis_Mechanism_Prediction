@@ -1,0 +1,504 @@
+{
+  "Q": -1,
+  "atom_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "E": [
+    "Rh",
+    "I",
+    "I",
+    "C",
+    "O",
+    "C",
+    "O",
+    "C",
+    "H",
+    "H",
+    "H",
+    "I"
+  ],
+  "OS": [
+    3,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "CBC": [
+    {
+      "metal_index": 0,
+      "element": "Rh",
+      "designation": "LX4",
+      "records": [
+        {
+          "atom_indices": [
+            1
+          ],
+          "CBC_type": "X",
+          "matrix_entries": [
+            {
+              "from_atom": 0,
+              "to_atom": 1,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            },
+            {
+              "from_atom": 1,
+              "to_atom": 0,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            }
+          ]
+        },
+        {
+          "atom_indices": [
+            2
+          ],
+          "CBC_type": "X",
+          "matrix_entries": [
+            {
+              "from_atom": 0,
+              "to_atom": 2,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            },
+            {
+              "from_atom": 2,
+              "to_atom": 0,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            }
+          ]
+        },
+        {
+          "atom_indices": [
+            3
+          ],
+          "CBC_type": "X",
+          "matrix_entries": [
+            {
+              "from_atom": 0,
+              "to_atom": 3,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            },
+            {
+              "from_atom": 3,
+              "to_atom": 0,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            }
+          ]
+        },
+        {
+          "atom_indices": [
+            5
+          ],
+          "CBC_type": "L",
+          "matrix_entries": [
+            {
+              "from_atom": 5,
+              "to_atom": 0,
+              "electrons": 2,
+              "CBC_type": "L",
+              "counted_in_electron_conservation": false
+            }
+          ]
+        },
+        {
+          "atom_indices": [
+            11
+          ],
+          "CBC_type": "X",
+          "matrix_entries": [
+            {
+              "from_atom": 0,
+              "to_atom": 11,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            },
+            {
+              "from_atom": 11,
+              "to_atom": 0,
+              "electrons": 1,
+              "counted_in_electron_conservation": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "B": [
+    [
+      6,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      0,
+      2,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      6
+    ]
+  ],
+  "electron_count_mask": [
+    [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "directional_entries": [
+    {
+      "from_atom": 5,
+      "to_atom": 0,
+      "electrons": 2,
+      "CBC_type": "L",
+      "counted_in_electron_conservation": false
+    }
+  ],
+  "validation": {
+    "electron_conservation": "passed",
+    "counted_matrix_electrons": 58,
+    "expected_valence_electrons": 58,
+    "integer_matrix": true
+  }
+}

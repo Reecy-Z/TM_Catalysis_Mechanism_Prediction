@@ -57,16 +57,28 @@ python -m examples.ferrocene.render --xyz runs/ferrocene/trajectory.xyz --out ru
 
 In the Monsanto carbonylation cycle, methyl migrates from Rh to a coordinated CO to form a Rh-bound acetyl group. [Mechanistic study by Haynes et al.](https://doi.org/10.1021/ja00063a030)
 
-<img src="examples/monsanto_co_insertion/edit_sequence.gif" width="720" alt="EditTMC first removes the rhodium–methyl connection, then adds a bond between the methyl and carbonyl carbons. The greedy endpoint matches the reference acetyl connectivity.">
+<img src="examples/monsanto_co_insertion/edit_sequence.gif" width="620" alt="A rhodium methyl Lewis structure becomes a connectivity graph. EditTMC removes Rh–methyl, joins methyl to carbonyl carbon, and stops. TMC-LewisGen assigns the acetyl Lewis structure and AlphaTMC generates the rotating 3D product.">
 
-Starting with the [rhodium methyl complex](examples/monsanto_co_insertion/reactant_be.json), the released AlphaTMC checkpoint generated its geometry from noise (50 steps, seed 20261005, CPU). EditTMC then removed Rh–C(methyl), added C(carbonyl)–C(methyl), and selected STOP. Its first-ranked product matches the [reference acetyl connectivity](examples/monsanto_co_insertion/reference_product.json) even with the atom indices held fixed. The frames show the decoder’s successive graphs for this single elementary step. [Five ranked predictions and the input coordinates](examples/monsanto_co_insertion/prediction.json)
+The [reactant Lewis structure](examples/monsanto_co_insertion/reactant_be.json) specifies which CO ligands donate to Rh. AlphaTMC generated the starting geometry, and EditTMC edited its connectivity graph. The greedy decoder removed Rh–C(methyl), added C(carbonyl)–C(methyl), and selected STOP. These are two graph edits in one elementary step. [Five ranked predictions and reactant coordinates](examples/monsanto_co_insertion/prediction.json)
+
+TMC-LewisGen assigned the [product TMC-BE](examples/monsanto_co_insertion/assigned_product.json) from the completed greedy graph and charge −1. Its bond–electron matrix and electron-count mask match the [reference acetyl complex](examples/monsanto_co_insertion/reference_product.json) in the original atom order. A second AlphaTMC inference generated the [12-atom product geometry (XYZ)](examples/monsanto_co_insertion/product.xyz) from the assigned matrix. Both geometry calculations used the released checkpoint, 50 updates and seed 20261005 on CPU. The final frames rotate that single product conformer.
+
+The checked-in files are sufficient to render the animation with Pillow 10.1 or later.
+
+```bash
+python -m examples.monsanto_co_insertion.render --out runs/monsanto/edit_sequence.gif
+```
+
+To regenerate the data, install the [TMC-LewisGen graph-assignment solver](docs/lewis-assignment.md) and run the three commands below from the repository root after creating the output directory.
 
 ```bash
 mkdir -p runs/monsanto
 python -m examples.workflow --be examples/monsanto_co_insertion/reactant_be.json \
   --alpha checkpoints/AlphaTMC.pt --edit checkpoints/EditTMC.pt --device cpu > runs/monsanto/prediction.json
+python -m examples.monsanto_co_insertion.product --prediction runs/monsanto/prediction.json \
+  --alpha checkpoints/AlphaTMC.pt --out runs/monsanto
 python -m examples.monsanto_co_insertion.render --prediction runs/monsanto/prediction.json \
-  --out runs/monsanto/edit_sequence.gif
+  --product-dir runs/monsanto --out runs/monsanto/edit_sequence.gif
 ```
 
 ### Generate the geometry with AlphaTMC and predict the product with EditTMC
