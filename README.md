@@ -37,7 +37,7 @@ gh release download v1.0.0 --repo Reecy-Z/TM_Catalysis_Mechanism_Prediction \
 
 ## A minimal example
 
-### Watch AlphaTMC generate ferrocene
+### Generate the 3D structure of ferrocene with AlphaTMC
 
 Starting from the [TMC-BE of ferrocene](examples/ferrocene/tmc_be.json), AlphaTMC samples Cartesian coordinates for Fe(C₅H₅)₂. The animation shows the initial Gaussian noise and all 50 model updates from one run (seed 20261005, CPU, FP32). The camera and scale are fixed. The sticks and orange Cp-to-Fe donation arrows show the input connectivity and fade in for clarity. Each frame is labeled with its sampling step.
 
@@ -53,7 +53,7 @@ python -m pip install 'Pillow>=10.1'
 python -m examples.ferrocene.render --xyz runs/ferrocene/trajectory.xyz --out runs/ferrocene/ferrocene.gif
 ```
 
-### Watch EditTMC predict CO migratory insertion
+### Predict CO migratory insertion with EditTMC
 
 In the Monsanto carbonylation cycle, methyl migrates from Rh to a coordinated CO to form a Rh-bound acetyl group. [Mechanistic study by Haynes et al.](https://doi.org/10.1021/ja00063a030)
 
