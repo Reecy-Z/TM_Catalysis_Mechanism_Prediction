@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--seed", type=int, default=20261005)
+    parser.add_argument("--seed", type=int, default=20262039)
     parser.add_argument("--steps", type=int, default=50)
     parser.add_argument("--device", default="cpu")
     args = parser.parse_args()

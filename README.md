@@ -39,9 +39,9 @@ gh release download v1.0.0 --repo Reecy-Z/TM_Catalysis_Mechanism_Prediction \
 
 ### Generate the 3D structure of ferrocene with AlphaTMC
 
-Starting from the [TMC-BE of ferrocene](examples/ferrocene/tmc_be.json), AlphaTMC samples Cartesian coordinates for Fe(C₅H₅)₂. The animation shows the initial Gaussian noise and all 50 model updates from one run (seed 20261005, CPU, FP32). The camera and scale are fixed. The sticks and orange Cp-to-Fe donation arrows show the input connectivity and fade in for clarity. Each frame is labeled with its sampling step.
+Starting from the [TMC-BE of ferrocene](examples/ferrocene/tmc_be.json), AlphaTMC samples Cartesian coordinates for Fe(C₅H₅)₂. The animation follows one trajectory from Gaussian noise through all 50 model updates (seed 20262039, CPU, FP32). This sample was selected for its staggered endpoint. Viewed along the axis joining the two Cp ring centroids, the rings are rotated by 35.6° relative to one another (36° for ideal staggered ferrocene). The camera and scale are fixed. The sticks and orange Cp-to-Fe donation arrows show the input connectivity and fade in for clarity. Each frame is labeled with its sampling step.
 
-<img src="examples/ferrocene/ferrocene.gif" width="520" alt="AlphaTMC sampling trajectory from Gaussian noise to two cyclopentadienyl rings on opposite sides of iron.">
+<img src="examples/ferrocene/ferrocene.gif" width="520" alt="AlphaTMC sampling trajectory from Gaussian noise to staggered ferrocene.">
 
 Download the [animation](examples/ferrocene/ferrocene.gif), the full coordinate trajectory as [multi-frame XYZ](examples/ferrocene/trajectory.xyz) or [multi-job Gaussian input](examples/ferrocene/trajectory.gjf), or the [final geometry as a Gaussian input](examples/ferrocene/ferrocene.gjf). Coordinates are in ångströms. The Gaussian files specify neutral, singlet ferrocene. All coordinates shown come directly from AlphaTMC.
 
